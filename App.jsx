@@ -3,17 +3,35 @@ import {
   Terminal as TerminalIcon, Search, Code, Server, Database, Layers, Shield, 
   Cpu, Rocket, Play, ChevronRight, X, ExternalLink, Activity, 
   MessageSquare, Copy, Check, Github, Mail, Globe, LayoutDashboard, ShoppingCart, 
-  Key, Sparkles, Filter, Menu, User, Facebook, MessageCircle, PenTool, Coffee
+  Key, Sparkles, Filter, Menu, User, Facebook, MessageCircle, PenTool, Coffee, Flame
 } from 'lucide-react';
 
 // --- CONSTANTS & DATA ---
 const SYSTEM_PERSONA = `You are a Principal Software Architect answering for Constantine at Eulogic Studios. Your tone is authoritative, technical, and concise. You engineer full-stack systems, relational DBs, and fintech pipelines.`;
 
 const ICON_MAP = {
-  TerminalIcon, Search, Code, Server, Database, Layers, Shield, Cpu, Rocket, Play, ChevronRight, X, ExternalLink, Activity, MessageSquare, Copy, Check, Github, Mail, Globe, LayoutDashboard, ShoppingCart, Key, Sparkles, Filter, Menu, User, PenTool, Coffee
+  TerminalIcon, Search, Code, Server, Database, Layers, Shield, Cpu, Rocket, Play, ChevronRight, X, ExternalLink, Activity, MessageSquare, Copy, Check, Github, Mail, Globe, LayoutDashboard, ShoppingCart, Key, Sparkles, Filter, Menu, User, PenTool, Coffee, Flame
 };
 
 const FALLBACK_PROJECTS = [
+  {
+    id: "flavours",
+    name: "24/7 Flavours",
+    category: "E-Commerce / Food Tech",
+    icon: Flame,
+    link: "https://24-7-ecru.vercel.app/",
+    image: "/24-7-flavours.png",
+    tagline: "\"Cravings don't clock out. Neither do we.\" A premium, mobile-first fast-casual urban food and lifestyle ordering platform based in Uyo.",
+    techStack: ["Next.js", "React", "Tailwind CSS", "PWA", "Vercel"],
+    highlights: [
+      "Installable Progressive Web App (PWA): Engineered with a complete web manifest for a native-app-like home screen ordering experience.",
+      "Integrated Order Lifecycle Management: Dedicated real-time Live Order Tracker paired with an Admin Command Center for kitchen and dispatch operations.",
+      "Optimized E-Commerce UI/UX: High-performance delivery of rich assets, interactive auto-scrolling snack carousels, and localized conversion touchpoints."
+    ],
+    lifecycle: "MENU_DISCOVERY ➔ BAG_CHECKOUT ➔ KITCHEN_DISPATCH ➔ LIVE_TRACKING ➔ FULFILLED",
+    entities: ["MenuCatalog", "OrderRecord", "LiveTrackerPayload", "KitchenQueue", "CustomerSession"],
+    aiSuggestions: ["How is the PWA manifest and caching configured?", "Explain the Live Order Tracker synchronization", "How does the Admin Command Center manage dispatch queues?"]
+  },
   {
     id: "errandrun",
     name: "ErrandRun",
@@ -371,6 +389,7 @@ export default function App() {
             category: fields.category,
             icon: ICON_MAP[fields.icon] || Activity,
             link: fields.link,
+            image: fields.image,
             tagline: fields.tagline,
             techStack: fields.techStack || [],
             highlights: fields.highlights || [],
@@ -605,9 +624,9 @@ Format the output cleanly in Markdown.`;
                       {/* Screenshot */}
                       <div className="aspect-[16/10] bg-paper overflow-hidden">
                         <img 
-                          src={`https://image.thum.io/get/width/800/crop/500/${project.link}`} 
+                          src={project.image || `https://image.thum.io/get/width/800/crop/500/${project.link}`} 
                           alt={`${project.name} preview`}
-                          className="w-full h-full object-cover object-top"
+                          className={`w-full h-full ${project.image ? 'object-cover object-center' : 'object-cover object-top'}`}
                           loading="lazy"
                         />
                       </div>
