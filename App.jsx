@@ -131,6 +131,33 @@ const BENTO_CARDS = [
   }
 ];
 
+const RATE_CARD = [
+  {
+    name: "Digital Presence & Landing Pages",
+    icon: Globe,
+    deliverables: "Next.js frontend, mobile-first Tailwind UI, basic SEO, contact form routing, and fast load optimization. Ideal for local businesses needing a modern storefront.",
+    price: "₦150,000"
+  },
+  {
+    name: "E-Commerce & Ordering Platforms",
+    icon: ShoppingCart,
+    deliverables: "Dynamic product catalogs, shopping cart logic, Paystack checkout integration, and an administrative dashboard for order management.",
+    price: "₦350,000"
+  },
+  {
+    name: "Custom Full-Stack Applications",
+    icon: Server,
+    deliverables: "Complex workflows (like logistics or escrow), Supabase/Neon PostgreSQL architecture, role-based user authentication, and custom data models.",
+    price: "₦600,000"
+  },
+  {
+    name: "UI/UX Prototyping",
+    icon: PenTool,
+    deliverables: "High-fidelity interactive design systems and user journey mapping prior to code execution.",
+    price: "₦90,000"
+  }
+];
+
 // --- SVGs for Hand-Drawn aesthetic ---
 const TapeSVG = ({ className }) => (
   <svg className={className} viewBox="0 0 100 30" preserveAspectRatio="none" fill="currentColor">
@@ -145,18 +172,13 @@ const ScribbleUnderline = ({ className }) => (
 );
 
 // --- UTILS ---
-const callGeminiAPI = async (prompt, systemInstruction, apiKey, retries = 3) => {
-  if (!apiKey) throw new Error("API Key is missing. Add VITE_GEMINI_API_KEY to your environment variables.");
-  
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-  const payload = {
-    contents: [{ parts: [{ text: prompt }] }],
-    systemInstruction: { parts: [{ text: systemInstruction }] }
-  };
+// Calls the serverless proxy (/api/gemini) so the Gemini key never reaches the browser.
+const callGeminiAPI = async (prompt, systemInstruction, retries = 3) => {
+  const payload = { prompt, systemInstruction };
 
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const response = await fetch(url, {
+      const response = await fetch('/api/gemini', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -166,9 +188,12 @@ const callGeminiAPI = async (prompt, systemInstruction, apiKey, retries = 3) => 
         await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
         continue;
       }
-      if (!response.ok) throw new Error(`API Error: ${response.status} ${response.statusText}`);
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || `API Error: ${response.status}`);
+      }
       const data = await response.json();
-      return data.candidates[0].content.parts[0].text;
+      return data.text;
     } catch (error) {
       if (attempt === retries) throw error;
       await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
@@ -178,7 +203,7 @@ const callGeminiAPI = async (prompt, systemInstruction, apiKey, retries = 3) => 
 
 // --- COMPONENTS ---
 
-const ArchitectureModal = ({ project, onClose, apiKey }) => {
+const ArchitectureModal = ({ project, onClose }) => {
   const [question, setQuestion] = useState("");
   const [chat, setChat] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -199,7 +224,7 @@ const ArchitectureModal = ({ project, onClose, apiKey }) => {
     const prompt = `${context}\n\nQuestion: ${q}`;
 
     try {
-      const response = await callGeminiAPI(prompt, SYSTEM_PERSONA, apiKey);
+      const response = await callGeminiAPI(prompt, SYSTEM_PERSONA);
       setChat([...newChat, { type: 'ai', text: response }]);
     } catch (error) {
       setChat([...newChat, { type: 'error', text: error.message }]);
@@ -351,7 +376,6 @@ const ArchitectureModal = ({ project, onClose, apiKey }) => {
 
 // --- MAIN APP COMPONENT ---
 export default function App() {
-  const [apiKey, setApiKey] = useState(import.meta.env?.VITE_GEMINI_API_KEY || '');
   const [activeModalProject, setActiveModalProject] = useState(null);
 
   const [scoperInput, setScoperInput] = useState('');
@@ -430,7 +454,7 @@ Required sections:
 Format the output cleanly in Markdown.`;
 
     try {
-      const result = await callGeminiAPI(prompt, SYSTEM_PERSONA, apiKey);
+      const result = await callGeminiAPI(prompt, SYSTEM_PERSONA);
       setScoperResult(result);
     } catch (err) {
       setScoperResult(`Error: ${err.message}`);
@@ -482,6 +506,10 @@ Format the output cleanly in Markdown.`;
               Capabilities
               <ScribbleUnderline className="absolute -bottom-2 left-0 w-full h-3 text-mustard opacity-0 group-hover:opacity-100 transition-opacity" />
             </a>
+            <a href="#rates" className="hover:text-rust transition-colors relative group">
+              Rates
+              <ScribbleUnderline className="absolute -bottom-2 left-0 w-full h-3 text-mustard opacity-0 group-hover:opacity-100 transition-opacity" />
+            </a>
           </div>
 
           <div className="flex gap-4 items-center">
@@ -504,6 +532,7 @@ Format the output cleanly in Markdown.`;
           <a href="#hero" onClick={() => setMenuOpen(false)} className="text-4xl font-display font-black text-ink">Home</a>
           <a href="#systems" onClick={() => setMenuOpen(false)} className="text-4xl font-display font-black text-ink">Systems</a>
           <a href="#capabilities" onClick={() => setMenuOpen(false)} className="text-4xl font-display font-black text-ink">Capabilities</a>
+          <a href="#rates" onClick={() => setMenuOpen(false)} className="text-4xl font-display font-black text-ink">Rates</a>
           <a href="https://calendly.com/edidiongakpan1420/30min" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)} className="mt-8 text-2xl font-handwriting bg-mustard px-6 py-4 border-4 border-ink shadow-drawn text-center w-fit">
             Book A Call (Calendly)
           </a>
@@ -682,6 +711,44 @@ Format the output cleanly in Markdown.`;
         </div>
       </section>
 
+      {/* Rate Card */}
+      <section id="rates" className="py-24 bg-paper-texture">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-16">
+            <h2 className="text-4xl md:text-5xl font-display font-black text-ink mb-4 relative inline-block">
+              Rate Card
+              <ScribbleUnderline className="absolute -bottom-3 left-0 w-full h-4 text-rust" />
+            </h2>
+            <p className="text-xl font-handwriting text-ink/80 mt-6 max-w-2xl">
+              Web &amp; Software Engineering. For web builds, pricing is based on the complexity of the database architecture and third-party integrations (like Paystack or custom admin panels).
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {RATE_CARD.map((tier, i) => (
+              <div key={tier.name} className={`relative flex flex-col bg-white p-6 border-4 border-ink shadow-drawn-lg rough-border transition-transform hover:-translate-y-2 ${i % 2 === 0 ? 'rotate-[-1deg]' : 'rotate-[1deg]'}`}>
+                <TapeSVG className={`absolute -top-4 left-6 w-16 h-6 ${i % 2 === 0 ? 'text-mustard' : 'text-sage'}`} />
+                <div className="w-12 h-12 bg-paper border-2 border-ink rounded-full flex items-center justify-center mb-4 shadow-drawn">
+                  <tier.icon className="w-6 h-6 text-rust" />
+                </div>
+                <h3 className="text-2xl font-display font-black text-ink mb-3">{tier.name}</h3>
+                <p className="font-sans font-semibold text-sm text-ink/80 leading-relaxed flex-1">{tier.deliverables}</p>
+                <div className="mt-6 pt-4 border-t-4 border-ink">
+                  <div className="font-handwriting text-lg text-ink/60">{tier.price ? 'Starting from' : 'Pricing'}</div>
+                  <div className="text-3xl font-display font-black text-rust">{tier.price || 'Custom Quote'}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-12 text-center">
+            <a href="https://calendly.com/edidiongakpan1420/30min" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-8 py-4 bg-mustard text-ink font-display font-bold text-lg border-2 border-ink shadow-drawn hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all">
+              Get a Custom Quote <ChevronRight className="w-5 h-5" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* AI Scoper - Drafting Notebook Style */}
       <section id="ai-scoper" className="py-24 border-y-4 border-ink bg-cream relative">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] opacity-30 pointer-events-none"></div>
@@ -721,11 +788,7 @@ Format the output cleanly in Markdown.`;
             />
 
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              {!apiKey ? (
-                <span className="text-rust font-bold font-sans text-sm flex items-center gap-1">
-                  <Key className="w-4 h-4"/> VITE_GEMINI_API_KEY missing in .env
-                </span>
-              ) : <span className="hidden sm:inline"></span>}
+              <span className="hidden sm:inline"></span>
               <button 
                 onClick={generateTechSpec}
                 disabled={!scoperInput.trim() || scoperLoading}
@@ -798,7 +861,6 @@ Format the output cleanly in Markdown.`;
         <ArchitectureModal 
           project={activeModalProject} 
           onClose={() => setActiveModalProject(null)} 
-          apiKey={apiKey}
         />
       )}
     </div>
