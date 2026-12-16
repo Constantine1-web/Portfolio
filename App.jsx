@@ -15,6 +15,90 @@ const ICON_MAP = {
 
 const FALLBACK_PROJECTS = [
   {
+    id: "opsbridge",
+    name: "OpsBridge",
+    category: "Enterprise ITSM & NOC",
+    icon: Server,
+    link: "https://opsbridge-mauve.vercel.app/",
+    tagline: "\"One platform for IT support, infrastructure visibility and incident response.\" Full-stack IT helpdesk ticketing, SLA governance, and automated network operations center.",
+    techStack: ["Django 5.2", "React 19", "TypeScript", "PostgreSQL", "Vercel Services", "Redis", "Celery", "Vercel Blob"],
+    highlights: [
+      "Polyglot Vercel Services Architecture: Unifies a React 19 + TypeScript SPA with a Django 5.2 REST & WSGI backend, Neon PostgreSQL, and Vercel Blob attachment storage under a single origin.",
+      "Automated ITSM & SLA Governance: Rule-based ticket priority engine, business-hours SLA tracking, weighted engineer auto-allocation, TOTP MFA, and immutable audit logging.",
+      "Network Monitoring & Incident Correlation: Scheduled 15-minute infrastructure probes (Simulation Mode + allowlisted ICMP/TCP), automated incident deduplication, and a guided outage walkthrough."
+    ],
+    lifecycle: "TICKET_OR_ALERT ➔ SLA_TRIAGE ➔ AUTO_ALLOCATION ➔ INCIDENT_CORRELATION ➔ RESOLVED_AUDITED",
+    entities: ["SupportTicket", "SLAPolicy", "NetworkDevice", "IncidentCorrelation", "AttachmentBlob", "AuditLog"],
+    aiSuggestions: [
+      "How are the React frontend and Django backend unified via Vercel Services?",
+      "Explain the weighted engineer auto-allocation and business-hours SLA engine",
+      "How does incident correlation deduplicate cascading network alerts?"
+    ]
+  },
+  {
+    id: "errandrun",
+    name: "ErrandRun",
+    category: "Fintech & Logistics",
+    icon: Activity,
+    link: "https://errandrun-1-0.vercel.app/",
+    tagline: "Mission-critical peer-to-peer campus logistics marketplace with double-entry financial accounting, escrow payouts, and live MapLibre tracking.",
+    techStack: ["Next.js 15", "React 19", "Supabase", "PostgreSQL", "Paystack", "MapLibre GL", "Tailwind CSS"],
+    highlights: [
+      "Institutional Double-Entry Ledger & Escrow: Atomic PostgreSQL RPCs (SUM(DEBITS) = SUM(CREDITS)), immutable POSTED ledgers, global circuit breakers, arrival-gated PIN escrow release, and Paystack NUBAN bank payout flows.",
+      "Live Tracking & Verification Pipeline: Real-time campus routing powered by OpenFreeMap & MapLibre GL, strict student/runner KYC verification, and token-secured guest tracking links.",
+      "Transactional Outbox & Realtime Comms: PostgreSQL trigger-backed outbox worker with idempotent cron dispatch and Supabase Realtime notifications."
+    ],
+    lifecycle: "FUNDED_ESCROW ➔ VERIFIED_CLAIMED ➔ LIVE_TRACKED ➔ PIN_RELEASED ➔ NUBAN_SETTLED",
+    entities: ["FinancialLedger", "ErrandOrder", "EscrowHold", "RunnerKYCProfile", "OutboxNotification", "CircuitBreaker"],
+    aiSuggestions: [
+      "How does the double-entry PostgreSQL ledger enforce SUM(DEBITS) = SUM(CREDITS)?",
+      "Explain the arrival-gated PIN escrow release and Paystack NUBAN payout flow",
+      "How does the transactional outbox pattern guarantee reliable notifications?"
+    ]
+  },
+  {
+    id: "referral-monitor",
+    name: "Claude Finder",
+    category: "Serverless Automation & Telemetry",
+    icon: Cpu,
+    link: "https://realtime-claude-referral-monitor.vercel.app/",
+    tagline: "Real-time multi-source referral scanner and live telemetry dashboard monitoring Reddit RSS and Hacker News with instant Telegram inline push alerts.",
+    techStack: ["Node.js", "Vercel Functions", "Vercel Schedules", "Upstash Redis", "Telegram Bot API"],
+    highlights: [
+      "Event-Driven Cloud & Live Polling: Powered by Vercel Schedules (15-minute cloud scans with idempotent executionId tracking) alongside a 30-second Live Watch browser scanner.",
+      "Atomic Deduplication & Rate Safety: Upstash Redis deduplication sets, 15s/60s cooldown locks, HTTP ETag/Last-Modified caching, and 48-hour freshness filtering across feeds.",
+      "Instant Push Delivery: Parses Atom/RSS and JSON streams with regex extraction to fire Telegram MarkdownV2 alerts with one-tap claim buttons."
+    ],
+    lifecycle: "SCHEDULED_TRIGGER ➔ ETAG_POLL ➔ REGEX_EXTRACT ➔ REDIS_DEDUPE ➔ TELEGRAM_DISPATCH",
+    entities: ["ReferralRecord", "SourceTelemetry", "RedisCooldownLock", "ETagCacheEntry", "ScheduledExecution"],
+    aiSuggestions: [
+      "How does Upstash Redis prevent duplicate Telegram alerts across concurrent scans?",
+      "Explain the ETag/Last-Modified caching and cooldown lock strategy",
+      "How do Vercel Schedules guarantee idempotent 15-minute polling?"
+    ]
+  },
+  {
+    id: "influensa",
+    name: "Ava Saint — Digital Muse",
+    category: "Generative AI & Media",
+    icon: Play,
+    link: "https://influensa-neon.vercel.app/",
+    tagline: "Luxury editorial AI digital persona platform featuring on-demand cinematic video scene generation via the Vercel AI SDK.",
+    techStack: ["Next.js 16", "React 19", "Vercel AI SDK", "Tailwind CSS v4", "TypeScript"],
+    highlights: [
+      "Server-Side Generative Video Pipeline: Long-running Next.js API route (300s maxDuration) orchestrating experimental_generateVideo prompts with consistent character identity preservation.",
+      "Editorial Luxury Art Direction: Magazine-grade typography, asymmetric journal grids, grayscale-to-color hover treatments, and multi-scene interactive film selector.",
+      "Modern React 19 & Turbopack Delivery: Prerendered static shell with streaming client interactivity and Vercel Analytics instrumentation."
+    ],
+    lifecycle: "SCENE_SELECT ➔ PROMPT_HYDRATION ➔ AI_VIDEO_SYNTHESIS ➔ STREAM_PLAYBACK",
+    entities: ["PersonaProfile", "ScenePromptSpec", "GeneratedMediaAsset", "JournalEntry"],
+    aiSuggestions: [
+      "How does the /api/generate-video route handle long-running video generation safely?",
+      "How is character consistency preserved across multi-scene generative prompts?",
+      "Explain the Next.js 16 prerendering and client interactivity split"
+    ]
+  },
+  {
     id: "flavours",
     name: "24/7 Flavours",
     category: "E-Commerce / Food Tech",
@@ -33,28 +117,32 @@ const FALLBACK_PROJECTS = [
     aiSuggestions: ["How is the PWA manifest and caching configured?", "Explain the Live Order Tracker synchronization", "How does the Admin Command Center manage dispatch queues?"]
   },
   {
-    id: "errandrun",
-    name: "ErrandRun",
-    category: "Fintech & Logistics",
-    icon: Activity,
-    link: "https://errandrun-1-0.vercel.app/",
-    tagline: "On-demand peer-to-peer campus logistics & micro-services platform.",
-    techStack: ["Next.js", "React", "Tailwind", "PostgreSQL", "Prisma", "Paystack"],
+    id: "big-stone-luxury",
+    name: "Big Stone Luxury",
+    category: "Luxury Fashion / Editorial Web",
+    icon: Sparkles,
+    link: "https://big-stone-luxury.vercel.app/",
+    tagline: "Editorial luxury-fashion storefront for Big Stone Luxury in Uyo, blending modern African elegance with choreographed scroll interactions.",
+    techStack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
     highlights: [
-      "Automated escrow payment pipeline utilizing Paystack Webhook events.",
-      "3-tier Role-Based Access Control (RBAC) separating Students, Runners, and Admins.",
-      "Optimistic UI state transitions for low-bandwidth mobile networks."
+      "Choreographed Scroll Interactions: Opposite-direction scroll-linked lookbook rows with NGN pricing, scroll-driven character reveals, and sticky stacking collection cards.",
+      "Config-Driven Editorial Architecture: Typed TypeScript asset and content manifests decouple seasonal photography, pricing, and brand copy from presentation components.",
+      "High-Craft Typography & Motion: Pairs Cormorant Garamond and Kanit with GPU-accelerated Framer Motion transitions and SPA edge routing on Vercel."
     ],
-    lifecycle: "PENDING ➔ CLAIMED ➔ IN_PROGRESS ➔ VERIFIED ➔ SETTLED",
-    entities: ["User", "ErrandOrder", "EscrowTransaction", "RunnerPayoutProfile", "AuditLog"],
-    aiSuggestions: ["How does Paystack webhook security work?", "Explain the escrow state machine", "How do you handle race conditions during CLAIMED state?"]
+    lifecycle: "CAMPAIGN_HERO ➔ SCROLL_LOOKBOOK ➔ BRAND_STORY ➔ STICKY_COLLECTIONS ➔ BESPOKE_INQUIRY",
+    entities: ["AssetManifest", "LookbookItem", "CollectionCard", "BrandContentConfig"],
+    aiSuggestions: [
+      "How are the opposite-direction scroll-linked lookbook rows built with Framer Motion?",
+      "Explain the typed config architecture for swapping collections and prices",
+      "How do you keep scroll-heavy animations smooth on mobile devices?"
+    ]
   },
   {
     id: "wof",
     name: "Word of Faith Portal",
     category: "Enterprise Software",
     icon: LayoutDashboard,
-    link: "https://word-of-faith-portal-4puf.vercel.app/",
+    link: "https://wofs.vercel.app/",
     tagline: "Institutional academic records & multi-role management portal.",
     techStack: ["Next.js", "PostgreSQL", "Supabase", "Tailwind", "Prisma"],
     highlights: [
@@ -274,7 +362,7 @@ const ArchitectureModal = ({ project, onClose }) => {
 
             <section>
               <h3 className="text-xl font-display font-bold text-ink mb-4 flex items-center gap-2">
-                <Database className="w-6 h-6 text-coral" /> PostgreSQL Entities
+                <Database className="w-6 h-6 text-coral" /> Core Data Entities
               </h3>
               <div className="flex flex-wrap gap-2">
                 {project.entities.map(ent => (
@@ -631,7 +719,7 @@ Format the output cleanly in Markdown.`;
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <h3 className="text-2xl font-display font-black text-ink leading-tight">{project.name}</h3>
-                          <span className="text-ink font-display font-black text-4xl opacity-10">0{index+1}</span>
+                          <span className="text-ink font-display font-black text-4xl opacity-10">{String(index + 1).padStart(2, '0')}</span>
                         </div>
                         <div className="text-sm font-bold text-rust font-handwriting uppercase tracking-wider">{project.category}</div>
                       </div>
